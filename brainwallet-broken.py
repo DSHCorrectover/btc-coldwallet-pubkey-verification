@@ -6,6 +6,7 @@ This proves: Bitcoin is breakable at the implementation layer (weak entropy).
 It equally proves the math layer is NOT breakable: these breaks take seconds
 because the keyspace was tiny (human passphrases), not because ECDLP fell."""
 import hashlib, json, urllib.request
+from ripemd import ripemd160 as _rmd
 P=2**256-2**32-977
 Gx=0x79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798
 Gy=0x483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8
@@ -34,7 +35,7 @@ def b58(b):
 def p2pkh(priv):
     pub=mul(priv%N,(Gx,Gy))
     pk=bytes([2+(pub[1]&1)])+pub[0].to_bytes(32,'big')
-    h1=hashlib.new('ripemd160',hashlib.sha256(pk).digest()).digest()
+    h1=_rmd(hashlib.sha256(pk).digest())
     payload=b'\x00'+h1
     return b58(payload+hashlib.sha256(hashlib.sha256(payload).digest()).digest()[:4])
 for pw in ['password','satoshi nakamoto']:
