@@ -17,3 +17,5 @@ jobs:
           test -s verify-pubkey-to-address.py
           test -s README.md
           test -s brainwallet-broken.py
+          python3 nonce-reuse-break.py | tee /tmp/n.txt
+          grep -q 'recovered == target key: True' /tmp/n.txt
