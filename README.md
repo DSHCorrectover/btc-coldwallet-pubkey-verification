@@ -1,0 +1,26 @@
+# BTC 冷钱包公钥公开事件：技术判读（2026-12-05）
+
+事件：X 用户 @shentuqc 公开币安冷钱包地址（34xp4vRoCGJym3xR7yCVPFHoCNxv4Twseo，~25万 BTC）对应公钥，喊话「谁有本事就去破解」，47.7K 观看。
+
+## 我方实测（1 秒，可重放）
+`python3 verify-pubkey-to-address.py` → **MATCH: True**
+公钥 `02a720e5...17f695` 经 hash160→P2SH-P2WPKH 推导精确命中该地址。公钥与地址对应关系属实。
+
+## 判读：能破什么、不能破什么
+1. **私钥恢复 = 解 secp256k1 离散对数（ECDLP）**：约 2^128 次群运算。全球全部算力持续到宇宙热寂也够不到 1% 的进度条。这是数学边界，不是工程问题，不是「有本事」的范畴。
+2. **「公钥公开」不构成新增暴露**：该地址为 P2SH-P2WPKH（嵌套 SegWit）——redeemScript 内含公钥，**公钥在首次花费时（或 P2SH script 公开时）即已链上可见**。BTC 主网此类地址的公钥公开是常态，不是泄露。
+3. **唯一真实的密码学攻击面 = 历史交易签名 nonce 缺陷**（重用/偏置泄露可部分恢复私钥，Lattice 攻击）。币安级冷钱包使用 HSM 确定性签名，该路径实际不可行——但对中小钱包/自建签名服务这是真实风险类。
+4. **真实远期威胁 = 量子计算**：Shor 算法可从公开公钥恢复 secp256k1 私钥。25 万 BTC 的地址在 P2SH-P2WPKH 下公钥已暴露=量子时代的真实暴露面。这是行业该盯的事，也是我们跑 9 实现 PQC 交叉验证矩阵的原因（DSHCorrectover/pqc-verifier-divergence-corpus）。
+
+## 结论
+「谁有本事就去破解」的正确答案：没人的本事能越过 ECDLP；该关心的是 P2SH 类型公钥暴露的量子远期风险与签名服务的 nonce 卫生，而非玄学挑战。
+
+## 我们打过椭圆曲线——实证履历
+这不是我们第一次在 ECC 验证层动手：2026-11 我们发布过 Ed25519 **small-order public-key zero-key forgery** 的跨实现分歧矩阵（noble 全 16 个历史版本实测无一拒绝、Go 标准库中招、openssl CLI 自相矛盾），带固定向量+幂等复现包，第三方（IETF agentproto 参与者）独立复现并采信。curve25519 的实现层失败我们在 2026 年就钉进了公开语料——所以本仓对 secp256k1 的判读不是理论推断，是同一验证方法论的延续。
+
+- Ed25519 小阶发现复现包：github.com/DSHCorrectover/signed-receipt-reference（fixed vectors + run-all.sh，@ 5212cd7）
+- dev.to 判读文：dev.to/correctover/we-verified-binances-20b-cold-wallet-public-key-heres-what-can-and-cannot-be-done-2bn1
+
+---
+
+*Correctover — agent action-layer evidence & verification. Verifier: github.com/DSHCorrectover/ccs-verifier · PQC matrix: github.com/DSHCorrectover/pqc-verifier-divergence-corpus*
