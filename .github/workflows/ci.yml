@@ -1,13 +1,19 @@
 name: ci
-on: [push, workflow_dispatch]
+"on": [push, workflow_dispatch]
 jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: {python-version: '3.12'}
+        with:
+          python-version: '3.12'
       - name: pubkey->address replay assertion
-        run: python3 verify-pubkey-to-address.py | tee /tmp/out.txt && grep -q "MATCH: True" /tmp/out.txt
+        run: |
+          python3 verify-pubkey-to-address.py | tee /tmp/out.txt
+          grep -q "MATCH: True" /tmp/out.txt
       - name: artifacts non-empty
-        run: test -s verify-pubkey-to-address.py && test -s README.md
+        run: |
+          test -s verify-pubkey-to-address.py
+          test -s README.md
+          test -s brainwallet-broken.py
