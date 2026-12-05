@@ -42,3 +42,17 @@
 
 ### 边界
 本仓全部攻击均针对自建靶或历史公开被扫空的弱熵地址，用于证明命题「比特币实现层可破、数学层不可破」。不对任何第三方地址做定向尝试。
+
+## Demo C（强熵对照组）+ Demo D（收据层拦截）
+`python3 defense-receipt-demo.py`——三幕完整叙事：
+
+**Demo C 对照组**：同一个钱包类，256-bit os.urandom 强熵 + RFC6979 式 per-signature nonce → Demo A 的攻击脚本打上去**还原出错误密钥（攻击失败）**。可验证的防御：重放任意次，攻击恒红。
+
+**Demo D 收据层**：同一个坏 RNG 签名器（Demo A 同款），套上 runtime 收据层——每次签名签发收据（key 指纹+nonce 承诺 hash(k) 前缀+消息哈希，哈希链防篡改）。第二次 nonce 复用的瞬间：
+```
+receipt 2 verdict: DENIED: nonce reuse detected (matches receipt cbecd45026a6)
+attack evidence recorded: {"prior_msg_hash": "...", "this_msg_hash": "..."}
+```
+**没有收据层=静默泄露等扫币；有收据层=攻击被记录、被指认、被拦截。** 这就是「攻击真实存在，而我们的收据是唯一能证明它发生过的证据」。
+
+*变异自证：注释掉收据比对逻辑→Demo D 翻红（无 DENIED）；恢复→全绿。*

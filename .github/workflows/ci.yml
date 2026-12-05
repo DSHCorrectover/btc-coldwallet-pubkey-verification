@@ -19,3 +19,6 @@ jobs:
           test -s brainwallet-broken.py
           python3 nonce-reuse-break.py | tee /tmp/n.txt
           grep -q 'recovered == target key: True' /tmp/n.txt
+          python3 defense-receipt-demo.py | tee /tmp/d.txt
+          grep -q 'nonce-reuse attack recovers wrong key (fails): True' /tmp/d.txt
+          grep -q 'DENIED: nonce reuse detected' /tmp/d.txt
