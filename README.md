@@ -24,3 +24,15 @@
 ---
 
 *Correctover — agent action-layer evidence & verification. Verifier: github.com/DSHCorrectover/ccs-verifier · PQC matrix: github.com/DSHCorrectover/pqc-verifier-divergence-corpus*
+
+## 破解实证（2026-12-05，60 秒真实复现）：比特币实现层可破、数学层不可破
+`python3 brainwallet-broken.py`（可重放）——弱口令→SHA256→私钥→P2PKH 地址→链上资金验证：
+
+| passphrase | P2PKH 地址 | 链上历史 |
+|---|---|---|
+| `password` | 16qVRutZ7rZuPx7NMtapvZorWYjyaME2Ue | **197 笔 · 收 0.50174043 BTC · 全被扫空** |
+| `satoshi nakamoto` | 12Pdhz5NQTX1G8AnwS7WREqembb7oTD3s4 | 2 笔 · 收 0.00000570 BTC · 全被扫空 |
+
+**判读**：真实用户曾用弱口令脑钱包收币，破解者秒扫——这就是「比特币可以破解」的真实版本：**破解发生在熵与实现层（弱密钥/弱 RNG/nonce 失败），永不在曲线数学层**。币安冷钱包那个地址属于后者（2^128 墙+零签名=双保险），弱口令地址属于前者（60 秒墙）。一墙之隔，就是安全与幻觉的分界线。
+
+*与本仓同方法的 Ed25519 小阶实证：DSHCorrectover/signed-receipt-reference@5212cd7*
